@@ -300,3 +300,28 @@ def test_grammatical_and_stem_family_categorization() -> None:
         "sjukehuset | sykehuset",
     ]
 
+
+def test_experimental_review_only_notices(capsys: pytest.CaptureFixture[str]) -> None:
+    import normform
+    from normform import Standardizer
+    from normform.cli import KNOWN_COMMANDS, build_parser
+
+    parser = build_parser()
+    top_help = parser.format_help()
+    for phrase in ("EXPERIMENTAL", "review and feedback", "NOT use", "LLMs"):
+        assert phrase in top_help
+
+    for cmd in sorted(KNOWN_COMMANDS):
+        with pytest.raises(SystemExit) as exc_info:
+            parser.parse_args([cmd, "--help"])
+        assert exc_info.value.code == 0
+        sub_help = capsys.readouterr().out
+        assert "EXPERIMENTAL & REVIEW-ONLY" in sub_help
+        assert "LLMs" in sub_help
+
+    for doc in (normform.__doc__ or "", Standardizer.__doc__ or ""):
+        assert "experimental" in doc.lower()
+        assert "not" in doc.lower()
+        assert "llm" in doc.lower()
+
+

@@ -414,28 +414,50 @@ def _cmd_styles(args: argparse.Namespace) -> int:
     return 2
 
 
+EXPERIMENTAL_NOTICE = (
+    "IMPORTANT — EXPERIMENTAL & REVIEW-ONLY SOFTWARE:\n"
+    "  NormForm is still experimental and is intended strictly for review and feedback.\n"
+    "  - Do NOT use this software in production.\n"
+    "  - Do NOT use its outputs to train machine learning or language models (LLMs).\n"
+    "  At this stage, we cannot guarantee that NormForm will not introduce patterns\n"
+    "  that degrade LLM performance. Please do not use NormForm for model training\n"
+    "  until the software has been thoroughly checked and officially released."
+)
+
+
 def build_parser() -> argparse.ArgumentParser:
     from . import __version__
 
     parser = argparse.ArgumentParser(
         prog="normform",
         description=(
-            f"NormForm v{__version__} (Experimental): Context-aware Norwegian morphological "
-            "standardization, alternative generation, and style auditing."
+            f"NormForm v{__version__} (Experimental — Review Only): Context-aware Norwegian\n"
+            "morphological standardization, alternative generation, and style auditing."
         ),
+        epilog=EXPERIMENTAL_NOTICE,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument(
         "-V",
         "--version",
         action="version",
-        version=f"normform {__version__} (experimental)",
+        version=f"normform {__version__} (experimental, review-only)",
     )
     subparsers = parser.add_subparsers(dest="command")
 
+    def add_subparser(name: str, *, help_text: str) -> argparse.ArgumentParser:
+        return subparsers.add_parser(
+            name,
+            help=help_text,
+            description=help_text,
+            epilog=EXPERIMENTAL_NOTICE,
+            formatter_class=argparse.RawDescriptionHelpFormatter,
+        )
+
     # 1. standardize
-    p_std = subparsers.add_parser(
+    p_std = add_subparser(
         "standardize",
-        help="Standardize a text string, document (.txt/.jsonl), or dataset.",
+        help_text="Standardize a text string, document (.txt/.jsonl), or dataset.",
     )
     p_std.add_argument("target", nargs="?", default=None, help="Input text string, file path, or HF dataset ID.")
     p_std.add_argument("-i", "--input", type=str, default=None, help="Input file path (.txt, .jsonl, .parquet) or HF dataset.")
@@ -464,9 +486,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_std.add_argument("--allow-model-mismatch", action="store_true", help="Allow reusing a JSON choice cache across models.")
 
     # 2. batch
-    p_batch = subparsers.add_parser(
+    p_batch = add_subparser(
         "batch",
-        help="High-throughput 1-GPU streaming standardization for large corpora (.jsonl, .parquet, HF datasets).",
+        help_text="High-throughput 1-GPU streaming standardization for large corpora (.jsonl, .parquet, HF datasets).",
     )
     p_batch.add_argument("target", nargs="?", default=None, help="Input file, shard directory, or HF dataset ID.")
     p_batch.add_argument("-i", "--input", type=str, default=None, help="Input file, shard directory, or HF dataset ID.")
@@ -489,9 +511,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_batch.add_argument("-d", "--device", default="auto", help="Execution device ('auto', 'cuda:0', 'cpu').")
 
     # 3. alternatives
-    p_alt = subparsers.add_parser(
+    p_alt = add_subparser(
         "alternatives",
-        help="Generate contextually valid [alt1|alt2] morphological brackets for text.",
+        help_text="Generate contextually valid [alt1|alt2] morphological brackets for text.",
     )
     p_alt.add_argument("target", nargs="?", default=None, help="Input text string or file path.")
     p_alt.add_argument("-i", "--input", type=str, default=None, help="Input file path.")
@@ -503,9 +525,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_alt.add_argument("-d", "--device", default="auto", help="Execution device.")
 
     # 4. audit
-    p_audit = subparsers.add_parser(
+    p_audit = add_subparser(
         "audit",
-        help="Audit documents for morphological inconsistencies or report corpus change statistics.",
+        help_text="Audit documents for morphological inconsistencies or report corpus change statistics.",
     )
     p_audit.add_argument("target", nargs="?", default=None, help="Input file or text string.")
     p_audit.add_argument("-i", "--input", type=str, default=None, help="Input file or text string.")
@@ -526,9 +548,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_audit.add_argument("--limit", type=int, default=None, help="Max records to scan for --stats.")
 
     # 5. extract-style
-    p_ext = subparsers.add_parser(
+    p_ext = add_subparser(
         "extract-style",
-        help="Extract representative steering prompt words from a reference document.",
+        help_text="Extract representative steering prompt words from a reference document.",
     )
     p_ext.add_argument("target", nargs="?", default=None, help="Input file or text string.")
     p_ext.add_argument("-i", "--input", type=str, default=None, help="Input file or text string.")
@@ -542,9 +564,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_ext.add_argument("-p", "--prompt-only", action="store_true", help="Print only comma-separated prompt words.")
 
     # 6. styles
-    p_styles = subparsers.add_parser(
+    p_styles = add_subparser(
         "styles",
-        help="List, pull, or push NormForm YAML style caches on Hugging Face.",
+        help_text="List, pull, or push NormForm YAML style caches on Hugging Face.",
     )
     p_styles.add_argument("styles_action", nargs="?", choices=["list", "pull", "push"], default="list", help="Action: list, pull, or push.")
     p_styles.add_argument("style", nargs="?", default=None, help="Style alias or HF repo ID for 'pull'.")

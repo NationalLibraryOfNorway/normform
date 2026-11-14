@@ -1,7 +1,12 @@
-# NormForm (`v0.1` — Experimental)
+# NormForm (`v0.1` — Experimental / Review Only)
 
-> [!WARNING]
-> **Experimental Release (`v0.1`)**: NormForm and its accompanying neural models and style profiles are currently **experimental**. CLI flags, Python APIs, model checkpoints, and style cache schemas may evolve in upcoming releases. Always review standardized outputs in production workflows.
+> [!CAUTION]
+> **Experimental & Review-Only Software — Not for Production or Model Training**
+>
+> **NormForm (`v0.1`) is still experimental software intended strictly for review and feedback.**
+> - **Do not use in production.** CLI flags, Python APIs, model checkpoints, and style cache schemas may change without notice.
+> - **Do not use for training models (including LLMs).** At this stage, we cannot guarantee that NormForm outputs will not introduce patterns or artifacts that could degrade language model performance.
+> - **We sincerely ask you not to use NormForm outputs to train any models** until the software has been thoroughly checked and officially released. Please use this release only to inspect behavior and share feedback on NormForm.
 
 **NormForm** is a Python toolkit and command-line interface for **context-aware Norwegian morphological standardization, alternative generation, and style auditing** in both **Bokmål (`nob`)** and **Nynorsk (`nno`)**.
 
@@ -152,7 +157,7 @@ NormForm supports three ways to control how morphological choices are made:
 
 | Mode | CLI Flags | How Seen Words Are Handled | How Unseen Compounds Are Handled | Best For |
 | :--- | :--- | :--- | :--- | :--- |
-| **1. Strict Reviewed Mode** | `--style <style> --preserve-unreviewed` | Uses the human-reviewed choices in `style.yaml` (33k+ Bokmål / 12k+ Nynorsk entries). | **Preserved unchanged** (never calls the style model on unreviewed words). | Strict editorial publishing & zero-surprise corpus runs. |
+| **1. Strict Reviewed Mode** | `--style <style> --preserve-unreviewed` | Uses the human-reviewed choices in `style.yaml` (33k+ Bokmål / 12k+ Nynorsk entries). | **Preserved unchanged** (never calls the style model on unreviewed words). | Strict review, evaluation, and reproducible feedback runs. |
 | **2. Hybrid Style + Neural Extrapolation** *(Default with `--style`)* | `--style <style>` | Uses the human-reviewed choices in `style.yaml` in $O(1)$ lookup. | Resolved in context by the neural style model (steered by the style's `prompt_words`) and cached for the rest of the run. | Full-coverage corpus standardization where rare compounds should also follow the target style. |
 | **3. Zero-Shot Prompt Steering** | `-p "word1,word2,..."` *(no `--style`)* | Resolved dynamically by the neural model steered by your prompt words and cached per document/run. | Resolved dynamically by the neural model and cached per document/run. | Quick experimentation or matching an ad-hoc style from 5–10 indicator words. |
 

@@ -1,4 +1,13 @@
-"""NormForm: Context-aware Norwegian morphological standardization, alternative generation, and style auditing."""
+"""NormForm: Context-aware Norwegian morphological standardization, alternative generation, and style auditing.
+
+WARNING — EXPERIMENTAL & REVIEW-ONLY SOFTWARE:
+NormForm is still experimental and is intended solely for review and feedback.
+It is NOT meant for production use, and outputs MUST NOT be used to train
+machine learning or large language models (LLMs). At this stage, we cannot
+guarantee that NormForm will not introduce patterns that degrade LLM
+performance; please do not use this software for training until it has been
+checked and officially released.
+"""
 from __future__ import annotations
 
 from .audit import (

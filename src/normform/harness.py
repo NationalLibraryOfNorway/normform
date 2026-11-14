@@ -831,7 +831,12 @@ class DocumentHarness:
 
 
 class Standardizer:
-    """High-level Python API for standardizing Norwegian text with NormForm."""
+    """High-level Python API for reviewing Norwegian standardization with NormForm.
+
+    WARNING: NormForm is still experimental, review-only software. It is NOT
+    intended for production use or for training models (including LLMs), as it
+    may introduce patterns that hurt LLM performance until checked and released.
+    """
 
     def __init__(
         self,
