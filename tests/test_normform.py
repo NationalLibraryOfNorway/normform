@@ -325,3 +325,20 @@ def test_experimental_review_only_notices(capsys: pytest.CaptureFixture[str]) ->
         assert "llm" in doc.lower()
 
 
+def test_cli_normliste_flag_aliases() -> None:
+    from normform.cli import build_parser
+
+    parser = build_parser()
+    a1 = parser.parse_args(
+        ["batch", "-i", "in.jsonl", "--normliste-output", "out.yaml", "--seed-normliste", "seed.yaml"]
+    )
+    a2 = parser.parse_args(
+        ["batch", "-i", "in.jsonl", "--sealed-cache-output", "out.yaml", "--seed-cache", "seed.yaml"]
+    )
+    assert a1.sealed_cache_output == Path("out.yaml")
+    assert a2.sealed_cache_output == Path("out.yaml")
+    assert a1.seed_cache == Path("seed.yaml")
+    assert a2.seed_cache == Path("seed.yaml")
+
+
+

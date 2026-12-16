@@ -4,7 +4,7 @@
 > **Experimental & Review-Only Software — Not for Production or Model Training**
 >
 > **NormForm (`v0.1`) is still experimental software intended strictly for review and feedback.**
-> - **Do not use in production.** CLI flags, Python APIs, model checkpoints, and style cache schemas may change without notice.
+> - **Do not use in production.** CLI flags, Python APIs, model checkpoints, and normliste (`style.yaml`) schemas may change without notice.
 > - **Do not use for training models (including LLMs).** At this stage, we cannot guarantee that NormForm outputs will not introduce patterns or artifacts that could degrade language model performance.
 > - **We sincerely ask you not to use NormForm outputs to train any models** until the software has been thoroughly checked and officially released. Please use this release only to inspect behavior and share feedback on NormForm.
 
@@ -32,7 +32,7 @@ Written Norwegian officially permits wide intra-norm morphological and orthograp
    - [4.4 Auditing Inconsistencies & Change Statistics (`normform audit`)](#44-auditing-inconsistencies--change-statistics-normform-audit)
    - [4.5 Extracting Steering Style Words (`normform extract-style`)](#45-extracting-steering-style-words-normform-extract-style)
    - [4.6 Managing & Customizing Styles (`normform styles`)](#46-managing--customizing-styles-normform-styles)
-5. [Style File Format (`style.yaml`)](#5-style-file-format-styleyaml)
+5. [Normliste File Format (`style.yaml`)](#5-normliste-file-format-styleyaml)
 6. [Official Models & Style Repositories](#6-official-models--style-repositories)
 7. [License & Credits](#7-license--credits)
 
@@ -51,7 +51,7 @@ NormForm is built around a **strict non-destructive lattice contract** ([`normfo
   - Uppercase: `JENTEN` $\rightarrow$ `JENTA`
   - Mixed internal capitals: `vebb-TV` $\rightarrow$ `web-TV`
 - **Protects homographs and semantic collisions (`invalid_pairs`)**: When two surface forms can overlap in inflection tables but differ in meaning or grammatical role (e.g., `verken | verket` *"neither"* vs. *"the pain/work"*, `bad | badet`, `slott | slåss`), the style profile's `invalid_pairs` guard forces NormForm to preserve the original token unchanged.
-- **Maintains document- and corpus-level consistency**: Once a candidate group (`boka | boken`) is resolved—either from a reviewed style cache or by the neural style model—that exact decision is cached and applied consistently across every occurrence.
+- **Maintains document- and corpus-level consistency**: Once a candidate group (`boka | boken`) is resolved—either from a reviewed **normliste** (`style.yaml`) or by the neural style model—that exact decision is cached and applied consistently across every occurrence.
 
 ### What NormForm Does NOT Do:
 - **Does NOT translate between Bokmål and Nynorsk**: Specify `--lang nob` for Bokmål text and `--lang nno` for Nynorsk text.
@@ -168,7 +168,7 @@ NormForm supports three ways to control how morphological choices are made:
 normform standardize -i article.txt -o article_standardized.txt --lang nob --style redaksjonsnorm
 
 # Strict reviewed-only mode (never invoke the style model on unseen compounds;
-# only apply the 33,221 human/linguist-reviewed choices in the style cache):
+# only apply the human/linguist-reviewed choices in the normliste):
 normform standardize -i article.txt -o article_standardized.txt \
   --lang nob --style redaksjonsnorm --preserve-unreviewed
 
@@ -195,7 +195,7 @@ For large datasets (tens of thousands to millions of records in `.jsonl`, `.parq
 3. **Stage 2 — Greedy Set-Cover & Context-Style Resolution**:
    - All candidate groups already present in your `--style` cache are resolved in $O(1)$ memory lookup with zero extra GPU calls.
    - If unseen candidate groups appear in the chunk (and `--preserve-unreviewed` is not set), NormForm runs **Greedy Set-Cover** (`greedy_set_cover`) to pick the *minimum subset of sentences* needed to cover all unseen candidate groups, runs `adapter.style_batch()` on just those sentences, and caches the resulting choices for the rest of the corpus.
-4. **Stage 3 — Async Streaming Rewrite & Sealed Cache Export**: Sentences are rendered using the updated cache, reassembled into records, and written asynchronously to `.jsonl`, `.parquet` (Zstandard-compressed), or `.txt`. At completion, NormForm exports a human-editable **`*_sealed_cache.yaml`** top-sorted by actual corpus change impact (`# seen: ..., changed: ..., already_correct: ..., change_rate: ...%`).
+4. **Stage 3 — Async Streaming Rewrite & Normliste Export**: Sentences are rendered using the updated normliste, reassembled into records, and written asynchronously to `.jsonl`, `.parquet` (Zstandard-compressed), or `.txt`. At completion, NormForm exports a human-editable **normliste** YAML (`--normliste-output`, backwards-compatible alias `--sealed-cache-output`) top-sorted by actual corpus change impact (`# seen: ..., changed: ..., already_correct: ..., change_rate: ...%`).
 
 #### Batch Examples
 
@@ -219,7 +219,7 @@ normform batch \
   --lang nno \
   --style NbAiLab/normform-nynorsk-nasjonalbiblioteknorm \
   --preserve-unreviewed \
-  --sealed-cache-output /path/to/nynorsk_run_sealed_cache.yaml
+  --normliste-output /path/to/nynorsk_normliste.yaml
 
 # 3. Stream directly from a Hugging Face dataset repository:
 normform batch \
@@ -231,9 +231,9 @@ normform batch \
   --limit 10000
 ```
 
-#### Inspecting the Sealed Cache (`*_sealed_cache.yaml`) & Iterative Refinement
+#### Inspecting the Exported Normliste (`style.yaml`) & Iterative Refinement
 
-Every `normform batch` run automatically writes a `*_sealed_cache.yaml` file organized by **grammatical word-class category** (and by **root stem family** for lexical/stem variants), and sorted within each category/family by actual corpus change impact (`changed` descending, then `seen` descending):
+Every `normform batch` run automatically writes a **normliste** YAML file (via `--normliste-output`, or default `*_sealed_cache.yaml`) organized by **grammatical word-class category** (and by **root stem family** for lexical/stem variants), and sorted within each category/family by actual corpus change impact (`changed` descending, then `seen` descending):
 
 ```yaml
 _metadata:
@@ -266,8 +266,8 @@ choices:
 
 **Recommended Corpus Curation Workflow ("Run $\rightarrow$ Inspect $\rightarrow$ Lock"):**
 1. Run `normform batch` on your corpus (or a 10,000-record sample with `--limit 10000`).
-2. Open `*_sealed_cache.yaml` and review each grammatical category section (`VERB — Infinitive`, `VERB — Weak Preterite & Past Participle`, `NOUN — Feminine / Common Definite Singular`, `NOUN — Neuter Indefinite Plural`, `LEXICAL & STEM VARIANTS`) where high-impact choices sit at the top of each section.
-3. Edit any choice in `*_sealed_cache.yaml` (or move a domain-specific collision into `invalid_pairs`), and re-run with `--style my_reviewed_sealed_cache.yaml --preserve-unreviewed` for 100% deterministic corpus standardization.
+2. Open the exported normliste YAML and review each grammatical category section (`VERB — Infinitive`, `VERB — Weak Preterite & Past Participle`, `NOUN — Feminine / Common Definite Singular`, `NOUN — Neuter Indefinite Plural`, `LEXICAL & STEM VARIANTS`) where high-impact choices sit at the top of each section.
+3. Edit any choice in the normliste (or move a domain-specific collision into `invalid_pairs`), and re-run with `--style my_reviewed_normliste.yaml --preserve-unreviewed` for 100% deterministic corpus standardization.
 
 #### Python API for Batch Standardization
 
@@ -433,9 +433,9 @@ normform batch -i corpus.jsonl --style username/my-normform-style@main
 
 ---
 
-## 5. Style File Format (`style.yaml`)
+## 5. Normliste File Format (`style.yaml`)
 
-A NormForm `style.yaml` file has three human-readable sections:
+A NormForm **normliste** (`style.yaml`) file has three human-readable sections:
 
 ```yaml
 _metadata:

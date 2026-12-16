@@ -394,7 +394,7 @@ def export_sealed_cache(
 
     with output_path.open("w", encoding="utf-8") as f:
         f.write("# ====================================================================\n")
-        f.write("# NormForm Completed & Sealed Style Cache (Unified & Human-Editable)\n")
+        f.write("# NormForm Normliste (Unified & Human-Editable)\n")
         f.write(f"# Language: {metadata.get('language', lang)}\n")
         f.write(f"# Sealed at: {metadata.get('sealed_at', '')}\n")
         f.write(
@@ -552,7 +552,7 @@ def run_batch_standardization(
         if not is_invalid_pair(key.split("\x1f"), invalid_pairs)
     }
     prompt_words = load_prompt_words(prompt_words_arg, resolved_cache_path)
-    print(f"  Style Cache     : {len(cache)} pre-existing choices loaded")
+    print(f"  Normliste       : {len(cache)} pre-existing choices loaded")
     print(f"  Invalid Pairs   : {len(invalid_pairs)} exact candidate sets preserved unchanged")
     print(
         f"  Unreviewed Sets : {'preserve source form' if preserve_unreviewed else 'model style selection'}"
@@ -905,7 +905,7 @@ def run_batch_standardization(
         "overlong_sentences_preserved_unchanged": overlong_sentences_skipped,
     }
 
-    print("\n[Phase 2/2] 💾 Exporting Unified Sealed Cache...", flush=True)
+    print("\n[Phase 2/2] 💾 Exporting Normliste...", flush=True)
     export_sealed_cache(
         choices=cache,
         output_path=sealed_path,
@@ -917,5 +917,5 @@ def run_batch_standardization(
         decision_stats=decision_stats,
         invalid_pairs=invalid_pairs,
     )
-    print(f"  ✓ Saved unified sealed cache to: {sealed_path}", flush=True)
+    print(f"  ✓ Saved normliste to: {sealed_path}", flush=True)
     return 0

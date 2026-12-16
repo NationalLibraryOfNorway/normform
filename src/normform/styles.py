@@ -370,7 +370,7 @@ def pull_style(
     lang: str = "nob",
     revision: str | None = None,
 ) -> Path:
-    """Download a style cache from Hugging Face (or alias) to a local file."""
+    """Download a normliste (style.yaml) from Hugging Face (or alias) to a local file."""
     resolved = resolve_style_path(style, lang=lang, revision=revision)
     if resolved is None:
         raise ValueError("Style identifier is required")
@@ -384,9 +384,9 @@ def push_style(
     repo_id: str,
     *,
     private: bool = True,
-    commit_message: str = "Publish NormForm style cache",
+    commit_message: str = "Publish NormForm normliste",
 ) -> str:
-    """Publish a local YAML style cache to a Hugging Face dataset repository."""
+    """Publish a local YAML normliste (style.yaml) to a Hugging Face dataset repository."""
     if not style_path.is_file():
         raise FileNotFoundError(f"Style file not found: {style_path}")
     # Validate before uploading

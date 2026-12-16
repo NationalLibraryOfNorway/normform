@@ -493,10 +493,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_batch.add_argument("target", nargs="?", default=None, help="Input file, shard directory, or HF dataset ID.")
     p_batch.add_argument("-i", "--input", type=str, default=None, help="Input file, shard directory, or HF dataset ID.")
     p_batch.add_argument("-o", "--output", type=Path, default=None, help="Output file path (.jsonl or .parquet).")
-    p_batch.add_argument("-s", "--style", type=str, default=None, help="Style alias, HF dataset repo, or local .yaml file.")
-    p_batch.add_argument("--seed-cache", type=Path, default=None, help="Path to local seed cache YAML/JSON.")
-    p_batch.add_argument("--sealed-cache-output", type=Path, default=None, help="Output path for completed sealed cache YAML.")
-    p_batch.add_argument("--preserve-unreviewed", action="store_true", help="Preserve source form for candidate sets absent from style cache.")
+    p_batch.add_argument("-s", "--style", type=str, default=None, help="Style alias, HF dataset repo, or local normliste (.yaml) file.")
+    p_batch.add_argument("--seed-normliste", "--seed-cache", dest="seed_cache", type=Path, default=None, help="Path to local seed normliste YAML/JSON (alias: --seed-cache).")
+    p_batch.add_argument("--normliste-output", "--sealed-cache-output", dest="sealed_cache_output", type=Path, default=None, help="Output path for completed normliste YAML (alias: --sealed-cache-output).")
+    p_batch.add_argument("--preserve-unreviewed", action="store_true", help="Preserve source form for candidate sets absent from the normliste.")
     p_batch.add_argument("-p", "--prompt-words", type=str, default=None, help="Steering prompt words or file path.")
     p_batch.add_argument("-l", "--lang", "--language", dest="lang", default="nob", choices=["nob", "nno"], help="Language ('nob' or 'nno').")
     p_batch.add_argument("--dataset-split", default="train", help="HF dataset split (default: train).")
@@ -566,17 +566,17 @@ def build_parser() -> argparse.ArgumentParser:
     # 6. styles
     p_styles = add_subparser(
         "styles",
-        help_text="List, pull, or push NormForm YAML style caches on Hugging Face.",
+        help_text="List, pull, or push NormForm YAML normlister (style.yaml) on Hugging Face.",
     )
     p_styles.add_argument("styles_action", nargs="?", choices=["list", "pull", "push"], default="list", help="Action: list, pull, or push.")
     p_styles.add_argument("style", nargs="?", default=None, help="Style alias or HF repo ID for 'pull'.")
-    p_styles.add_argument("-f", "--file", type=Path, default=None, help="Local YAML style file for 'push'.")
+    p_styles.add_argument("-f", "--file", type=Path, default=None, help="Local YAML normliste file for 'push'.")
     p_styles.add_argument("-r", "--repo", type=str, default=None, help="Target HF dataset repo ID ('org/name') for 'push'.")
     p_styles.add_argument("-o", "--output", type=Path, default=None, help="Destination file path for 'pull' (default: ./style.yaml).")
     p_styles.add_argument("-l", "--lang", default="nob", choices=["nob", "nno"], help="Language ('nob' or 'nno').")
     p_styles.add_argument("--revision", default=None, help="Pinned HF commit revision for 'pull'.")
     p_styles.add_argument("--public", action="store_true", help="Create public HF dataset repo on 'push' (default: private).")
-    p_styles.add_argument("-m", "--message", default="Publish NormForm style cache", help="Commit message for 'push'.")
+    p_styles.add_argument("-m", "--message", default="Publish NormForm normliste", help="Commit message for 'push'.")
 
     return parser
 
